@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Provider Profile</title>
+<script src="https://cdn.tailwindcss.com"></script>
+</head>
+
+<body class="bg-gray-900 text-white p-10">
+
+<%- include("partials/navbar", { user: user }) %>
+
+<div class="bg-gray-800 p-8 rounded max-w-xl">
+
+<h2 class="text-3xl font-bold text-blue-400 mb-4">
+<%= provider.name %>
+</h2>
+
+<p><strong>Service:</strong> <%= provider.service %></p>
+<p class="text-blue-400 font-semibold mt-1">
+  Service History: <%= service_history %>+ jobs completed
+</p>
+<p class="text-yellow-400 font-semibold mb-2">
+  Rating: <%= reviews.length %> Reviews
+</p>
+<p class="text-green-400 font-bold text-xl mb-2">Starting Rate: ₹<%= provider.min_rate %></p>
+<p><strong>Location:</strong> <%= provider.location %></p>
+<p><strong>Phone:</strong> <%= provider.phone %></p>
+
+<p class="mt-4 text-gray-400">
+<%= provider.description %>
+</p>
+
+<a href="/book/<%= provider.id %>"
+class="mt-6 inline-block bg-green-600 px-4 py-2 rounded">
+Book Appointment
+</a>
+
+</div>
+
+<!-- REVIEW FORM -->
+
+<h3 class="text-xl font-bold mt-10 mb-4">Leave a Review</h3>
+
+<form method="POST" action="/submit-review" class="space-y-4 max-w-md">
+
+<input type="hidden" name="provider_id" value="<%= provider.id %>">
+
+<select name="rating" class="w-full bg-gray-800 p-3 rounded">
+<option value="5">⭐⭐⭐⭐⭐</option>
+<option value="4">⭐⭐⭐⭐</option>
+<option value="3">⭐⭐⭐</option>
+<option value="2">⭐⭐</option>
+<option value="1">⭐</option>
+</select>
+
+<textarea
+name="comment"
+placeholder="Write your review"
+class="w-full bg-gray-800 p-3 rounded"
+></textarea>
+
+<button
+type="submit"
+class="bg-blue-600 px-4 py-2 rounded">
+Submit Review
+</button>
+
+</form>
+
+
+<!-- REVIEWS -->
+
+<h3 class="text-xl font-bold mt-10 mb-4">Customer Reviews</h3>
+
+<% if (reviews.length === 0) { %>
+
+<p class="text-gray-400">No reviews yet.</p>
+
+<% } else { %>
+
+<div class="space-y-4">
+
+<% reviews.forEach(r => { %>
+
+<div class="bg-gray-800 p-4 rounded">
+
+<p class="text-yellow-400">
+Rating: <%= r.rating %> ⭐
+</p>
+
+<p class="text-gray-300">
+<%= r.comment %>
+</p>
+
+</div>
+
+<% }) %>
+
+</div>
+
+<% } %>
+
+</body>
+</html>

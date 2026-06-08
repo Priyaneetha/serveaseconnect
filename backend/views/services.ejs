@@ -4,27 +4,32 @@
   <title>Services</title>
   <script src="https://cdn.tailwindcss.com"></script>
 </head>
+
 <body class="bg-gray-900 text-white p-10">
+  <a href="/my-bookings"
+class="bg-purple-600 px-4 py-2 rounded">
+My Bookings
+</a>
 
 <!-- NAVBAR -->
 <%- include("partials/navbar", { user: user }) %>
 
-
 <h2 class="text-3xl font-bold mb-6">Find Providers</h2>
 
-<!-- SEARCH + FILTER FORM -->
-<form method="GET" action="/services" 
+<!-- SEARCH + FILTER -->
+<form method="GET" action="/services"
       class="bg-gray-800 p-6 rounded-lg mb-10 grid md:grid-cols-3 gap-4">
 
-  <input 
-    type="text"
-    name="search"
-    value="<%= typeof search !== 'undefined' ? search : '' %>"
-    placeholder="Search by service (Electrician, Plumber...)"
-    class="p-3 rounded bg-gray-700 border border-gray-600"
-  >
+  <select name="search" class="p-3 rounded bg-gray-700 border border-gray-600 focus:border-blue-500 outline-none">
+    <option value="">All Services</option>
+    <% servicesList.forEach(service => { %>
+      <option value="<%= service %>" <%= search === service ? 'selected' : '' %>>
+        <%= service %>
+      </option>
+    <% }) %>
+  </select>
 
-  <input 
+  <input
     type="text"
     name="location"
     value="<%= typeof location !== 'undefined' ? location : '' %>"
@@ -32,7 +37,7 @@
     class="p-3 rounded bg-gray-700 border border-gray-600"
   >
 
-  <button 
+  <button
     type="submit"
     class="bg-blue-600 hover:bg-blue-500 px-6 py-3 rounded font-semibold">
     Search
@@ -49,17 +54,50 @@
   <% } %>
 
   <% providers.forEach(provider => { %>
-    <div class="bg-gray-800 p-6 rounded border border-gray-700">
-      <h3 class="text-xl font-bold text-blue-400 mb-2">
-        <%= provider.name %>
-      </h3>
-      <p><strong>Service:</strong> <%= provider.service %></p>
-      <p><strong>Location:</strong> <%= provider.location %></p>
-      <p><strong>Phone:</strong> <%= provider.phone %></p>
-      <p class="mt-2 text-gray-400">
-        <%= provider.description %>
+
+  <div class="bg-gray-800 p-6 rounded border border-gray-700 shadow-lg hover:border-blue-400 transition">
+
+    <h3 class="text-xl font-bold text-blue-400 mb-2">
+      <%= provider.name %>
+    </h3>
+
+    <!-- ⭐ Rating & Service History -->
+    <div class="flex items-center gap-4 mb-3">
+      <p class="text-yellow-400 font-bold">
+        ⭐ <%= Number(provider.avg_rating || 0).toFixed(1) %>
+        <span class="text-gray-400 font-normal text-sm">(<%= provider.total_reviews %> reviews)</span>
+      </p>
+      <p class="text-blue-400 text-sm font-semibold bg-blue-900 bg-opacity-30 px-2 py-1 rounded">
+        <%= provider.service_history || 0 %>+ Jobs Completed
       </p>
     </div>
+
+    <p><strong>Service:</strong> <%= provider.service %></p>
+    <p class="text-green-400 font-bold text-lg mt-1">Starting from ₹<%= provider.min_rate %></p>
+    <p><strong>Location:</strong> <%= provider.location %></p>
+    <p><strong>Phone:</strong> <%= provider.phone %></p>
+
+    <p class="mt-2 text-gray-400">
+      <%= provider.description %>
+    </p>
+
+    <!-- BUTTONS -->
+    <div class="mt-4 flex gap-3">
+
+      <a href="/book/<%= provider.id %>"
+         class="bg-green-600 hover:bg-green-500 px-4 py-2 rounded">
+         Book Appointment
+      </a>
+
+      <a href="/provider/<%= provider.id %>"
+         class="bg-gray-700 hover:bg-gray-600 px-4 py-2 rounded">
+         View Profile
+      </a>
+
+    </div>
+
+  </div>
+
   <% }) %>
 
 </div>

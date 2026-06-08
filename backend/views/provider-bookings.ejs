@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Provider Appointments</title>
+<script src="https://cdn.tailwindcss.com"></script>
+</head>
+
+<body class="bg-gray-900 text-white p-10">
+
+<%- include("partials/navbar", { user: user }) %>
+
+<h2 class="text-3xl font-bold mb-6">Customer Appointments</h2>
+
+<div class="grid md:grid-cols-2 gap-6">
+
+<% if(bookings.length === 0){ %>
+  <p class="text-gray-400">No bookings yet.</p>
+<% } %>
+
+<% bookings.forEach(b => { %>
+
+<div class="bg-gray-800 p-6 rounded border border-gray-700">
+
+<h3 class="text-xl font-bold mb-2 text-blue-400">
+<%= b.service %>
+</h3>
+
+<p class="mb-2">
+<strong>Status:</strong>
+<span class="<%= b.status==='completed' ? 'text-blue-400' : (b.status==='confirmed' ? 'text-green-400' : (b.status==='cancelled' ? 'text-red-400' : 'text-yellow-400')) %>">
+<%= b.status %>
+</span>
+</p>
+
+<p><strong>Date:</strong> <%= b.booking_date %></p>
+<p><strong>Time:</strong> <%= b.time_slot %></p>
+
+<!-- SHOW DETAILS ONLY IF CONFIRMED -->
+
+<% if(b.status === "confirmed"){ %>
+
+<hr class="my-3 border-gray-600">
+
+<p><strong>Customer Name:</strong> <%= b.customer_name %></p>
+<p><strong>Email:</strong> <%= b.email %></p>
+<p><strong>Phone:</strong> <%= b.customer_phone %></p>
+
+<p class="mt-2">
+<strong>Address:</strong><br>
+<%= b.customer_address %>
+</p>
+
+<p class="mt-2">
+<strong>Problem:</strong><br>
+<%= b.problem_description %>
+</p>
+
+<% } else { %>
+
+<p class="text-gray-400 italic mt-3">
+Customer details will be visible after confirmation
+</p>
+
+<% } %>
+
+<!-- ACTION BUTTONS -->
+
+<div class="mt-4 flex gap-3">
+
+<% if(b.status === "pending"){ %>
+
+<form method="POST" action="/confirm-booking/<%= b.id %>">
+<button class="bg-green-600 px-4 py-2 rounded hover:bg-green-500">
+Confirm
+</button>
+</form>
+
+<form method="POST" action="/reject-booking/<%= b.id %>">
+<button class="bg-red-600 px-4 py-2 rounded hover:bg-red-500">
+Reject
+</button>
+</form>
+
+<% } else if(b.status === "confirmed") { %>
+
+<form method="POST" action="/complete-booking/<%= b.id %>">
+<button class="bg-blue-600 px-4 py-2 rounded hover:bg-blue-500">
+Mark as Completed
+</button>
+</form>
+
+<% } else if(b.status === "completed") { %>
+
+<p class="text-green-500 font-bold uppercase">✅ Job Completed</p>
+
+<% } else { %>
+
+<p class="text-red-500 font-bold uppercase">❌ Booking Cancelled</p>
+
+<% } %>
+
+</div>
+
+</div>
+
+<% }) %>
+
+</div>
+
+</body>
+</html>

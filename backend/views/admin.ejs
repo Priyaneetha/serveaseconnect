@@ -1,8 +1,13 @@
 <!DOCTYPE html>
 <html>
 <head>
-  <title>Admin Panel</title>
+  <title>Admin Dashboard | ServEase</title>
   <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+  <style>
+    body { font-family: 'Inter', sans-serif; }
+    .tab-active { border-bottom: 2px solid #3b82f6; color: #3b82f6; }
+  </style>
 </head>
 
 <body class="bg-gray-900 text-gray-100 min-h-screen">
@@ -10,37 +15,148 @@
   <!-- NAVBAR -->
   <%- include("partials/navbar", { user: user }) %>
 
+  <div class="max-w-7xl mx-auto p-6 md:p-10">
 
-  <div class="p-10">
+    <div class="flex justify-between items-center mb-10">
+      <h2 class="text-3xl font-bold text-white">Admin Dashboard</h2>
+      <div class="text-gray-400">Manage your platform ecosystem</div>
+    </div>
 
-    <h2 class="text-3xl font-bold mb-8">Pending Provider Approvals</h2>
+    <!-- TABS -->
+    <div class="flex gap-8 border-b border-gray-700 mb-8">
+      <button onclick="showSection('pending')" id="tab-pending" class="pb-4 font-semibold px-2 tab-active">Pending Approvals (<%= pending.length %>)</button>
+      <button onclick="showSection('services')" id="tab-services" class="pb-4 font-semibold px-2 text-gray-400 hover:text-white transition">All Services (<%= allProviders.length %>)</button>
+      <button onclick="showSection('users')" id="tab-users" class="pb-4 font-semibold px-2 text-gray-400 hover:text-white transition">Manage Users (<%= allUsers.length %>)</button>
+    </div>
 
-    <% if (providers.length === 0) { %>
-      <p class="text-gray-400">No pending providers.</p>
-    <% } %>
-
-    <div class="grid md:grid-cols-2 gap-6">
-      <% providers.forEach(p => { %>
-        <div class="bg-gray-800 p-6 rounded border border-gray-700">
-          <h3 class="text-xl font-bold mb-2"><%= p.name %></h3>
-          <p><strong>Service:</strong> <%= p.service %></p>
-          <p><strong>Location:</strong> <%= p.location %></p>
-          <p><strong>Phone:</strong> <%= p.phone %></p>
-
-          <form method="POST" action="/approve/<%= p.id %>" class="mt-4">
-            <button class="bg-green-600 px-4 py-2 rounded hover:bg-green-500">
-              Approve
-            </button>
-          </form>
+    <!-- PENDING APPROVALS -->
+    <div id="section-pending" class="section">
+      <h3 class="text-xl font-bold mb-6 flex items-center gap-2">
+        <span class="w-2 h-2 bg-yellow-500 rounded-full"></span>
+        Awaiting Approval
+      </h3>
+      
+      <% if (pending.length === 0) { %>
+        <div class="bg-gray-800 p-10 rounded-xl border border-gray-700 text-center">
+          <p class="text-gray-400">No pending provider requests at the moment.</p>
         </div>
-      <% }) %>
+      <% } else { %>
+        <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+          <% pending.forEach(p => { %>
+            <div class="bg-gray-800 p-6 rounded-xl border border-gray-700 shadow-xl hover:border-yellow-500 transition">
+              <div class="flex justify-between items-start mb-4">
+                <h4 class="text-lg font-bold text-white"><%= p.name %></h4>
+                <span class="bg-yellow-900 text-yellow-300 text-xs px-2 py-1 rounded uppercase font-bold">Pending</span>
+              </div>
+              <p class="text-sm text-gray-400 mb-2"><strong>Service:</strong> <%= p.service %></p>
+              <p class="text-sm text-gray-400 mb-4"><strong>Rate:</strong> ₹<%= p.min_rate %></p>
+              
+              <div class="flex gap-2">
+                <form method="POST" action="/approve/<%= p.id %>" class="flex-1">
+                  <button class="w-full bg-green-600 hover:bg-green-500 text-white py-2 rounded-lg font-bold text-sm transition">Approve</button>
+                </form>
+                <form method="POST" action="/reject/<%= p.id %>" class="flex-1">
+                  <button class="w-full bg-red-600 bg-opacity-20 hover:bg-opacity-40 text-red-500 py-2 rounded-lg font-bold text-sm transition border border-red-500 border-opacity-50">Reject</button>
+                </form>
+              </div>
+            </div>
+          <% }) %>
+        </div>
+      <% } %>
+    </div>
+
+    <!-- ALL SERVICES TABLE -->
+    <div id="section-services" class="section hidden">
+      <h3 class="text-xl font-bold mb-6">Registered Services</h3>
+      <div class="overflow-x-auto bg-gray-800 rounded-xl border border-gray-700">
+        <table class="w-full text-left">
+          <thead>
+            <tr class="border-b border-gray-700 bg-gray-900 bg-opacity-50 text-gray-400 text-sm">
+              <th class="p-4">Business Name</th>
+              <th class="p-4">Service</th>
+              <th class="p-4">Location</th>
+              <th class="p-4">Status</th>
+              <th class="p-4">Action</th>
+            </tr>
+          </thead>
+          <tbody class="text-gray-300 text-sm">
+            <% allProviders.forEach(p => { %>
+              <tr class="border-b border-gray-700 hover:bg-gray-700 transition">
+                <td class="p-4 font-semibold text-white"><%= p.name %></td>
+                <td class="p-4"><%= p.service %></td>
+                <td class="p-4"><%= p.location %></td>
+                <td class="p-4">
+                  <span class="px-2 py-1 rounded-full text-xs font-bold <%= p.status === 'approved' ? 'bg-green-900 text-green-400' : 'bg-yellow-900 text-yellow-400' %>">
+                    <%= p.status %>
+                  </span>
+                </td>
+                <td class="p-4">
+                  <form method="POST" action="/admin/delete-provider/<%= p.id %>" onsubmit="return confirm('Delete this service provider?')">
+                    <button class="text-red-500 hover:text-red-400 font-bold underline">Delete</button>
+                  </form>
+                </td>
+              </tr>
+            <% }) %>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- USERS TABLE -->
+    <div id="section-users" class="section hidden">
+      <h3 class="text-xl font-bold mb-6">Registered Users</h3>
+      <div class="overflow-x-auto bg-gray-800 rounded-xl border border-gray-700">
+        <table class="w-full text-left">
+          <thead>
+            <tr class="border-b border-gray-700 bg-gray-900 bg-opacity-50 text-gray-400 text-sm">
+              <th class="p-4">ID</th>
+              <th class="p-4">Email</th>
+              <th class="p-4">Role</th>
+              <th class="p-4">Action</th>
+            </tr>
+          </thead>
+          <tbody class="text-gray-300 text-sm">
+            <% allUsers.forEach(u => { %>
+              <tr class="border-b border-gray-700 hover:bg-gray-700 transition">
+                <td class="p-4 text-gray-500">#<%= u.id %></td>
+                <td class="p-4 text-white font-medium"><%= u.email %></td>
+                <td class="p-4 uppercase tracking-wider text-xs"><%= u.role %></td>
+                <td class="p-4">
+                  <form method="POST" action="/admin/delete-user/<%= u.id %>" onsubmit="return confirm('Permanently delete this user?')">
+                    <button class="bg-red-600 bg-opacity-10 text-red-500 px-3 py-1 rounded border border-red-500 border-opacity-30 hover:bg-opacity-20 transition">Delete User</button>
+                  </form>
+                </td>
+              </tr>
+            <% }) %>
+          </tbody>
+        </table>
+      </div>
     </div>
 
   </div>
 
-  <footer class="bg-gray-800 text-gray-400 text-center p-4 mt-16 border-t border-gray-700">
-    © 2026 ServEase 
+  <footer class="bg-gray-800 text-gray-400 text-center p-6 mt-20 border-t border-gray-700">
+    <div class="max-w-7xl mx-auto flex justify-between items-center text-sm">
+      <p>&copy; 2026 <span class="text-blue-400 font-bold">ServEase</span> Admin Suite</p>
+      <p>Secure Management Portal</p>
+    </div>
   </footer>
+
+  <script>
+    function showSection(name) {
+      document.querySelectorAll('.section').forEach(s => s.classList.add('hidden'));
+      document.getElementById('section-' + name).classList.remove('hidden');
+
+      document.querySelectorAll('button[id^="tab-"]').forEach(b => {
+        b.classList.remove('tab-active', 'text-white');
+        b.classList.add('text-gray-400');
+      });
+
+      const activeTab = document.getElementById('tab-' + name);
+      activeTab.classList.add('tab-active', 'text-white');
+      activeTab.classList.remove('text-gray-400');
+    }
+  </script>
 
 </body>
 </html>

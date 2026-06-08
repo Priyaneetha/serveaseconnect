@@ -4,51 +4,130 @@
   <title>Provider Dashboard</title>
   <script src="https://cdn.tailwindcss.com"></script>
 </head>
+
 <body class="bg-gray-900 text-white min-h-screen p-10">
 
   <!-- NAVBAR -->
   <%- include("partials/navbar", { user: user }) %>
 
-  <h2 class="text-2xl font-bold mb-6">Submit Your Service Details</h2>
+  <div class="mt-8">
 
-  <form method="POST" action="/submit-provider" class="space-y-4 max-w-md">
+    <h2 class="text-2xl font-bold mb-6">Provider Dashboard</h2>
 
-  <input name="name" placeholder="Business Name"
-    class="w-full bg-gray-800 p-3 rounded border border-gray-700" required>
+    <!-- Dashboard Actions -->
+    <div class="flex gap-4 mb-8">
 
-  <input name="service" placeholder="Service Type"
-    class="w-full bg-gray-800 p-3 rounded border border-gray-700" required>
+      <a href="/provider-bookings"
+         class="bg-purple-600 hover:bg-purple-500 px-4 py-2 rounded">
+        View Appointments
+      </a>
 
-  <input name="location" placeholder="Location"
-    class="w-full bg-gray-800 p-3 rounded border border-gray-700" required>
+      <a href="/provider-profile"
+         class="bg-green-600 hover:bg-green-500 px-4 py-2 rounded">
+        My Profile
+      </a>
 
-  <input name="phone" placeholder="Phone"
-    class="w-full bg-gray-800 p-3 rounded border border-gray-700" required>
-
-  <textarea name="description" placeholder="Description"
-    class="w-full bg-gray-800 p-3 rounded border border-gray-700"></textarea>
-
-  <button type="submit"
-    class="bg-blue-600 px-4 py-2 rounded">
-    Submit for Approval
-  </button>
-
-</form>
-
-  <h3 class="text-xl font-bold mt-10 mb-4">Your Submission Status</h3>
-  <% if (!listings || listings.length === 0) { %>
-    <p class="text-gray-400">You have not submitted any providers yet.</p>
-  <% } else { %>
-    <div class="grid md:grid-cols-2 gap-6">
-      <% listings.forEach(p => { %>
-        <div class="bg-gray-800 p-6 rounded border border-gray-700">
-          <h3 class="text-xl font-bold mb-2"><%= p.name %></h3>
-          <p><strong>Service:</strong> <%= p.service %></p>
-          <p><strong>Status:</strong> <%= p.status %></p>
-        </div>
-      <% }); %>
     </div>
-  <% } %>
+
+    <!-- CONDITIONAL FORM DISPLAY -->
+
+    <% if (!listings || listings.length === 0) { %>
+
+      <!-- Submit Provider Form -->
+      <h3 class="text-xl font-bold mb-4">Submit Your Service Details</h3>
+
+      <form method="POST" action="/submit-provider"
+        class="space-y-4 max-w-md bg-gray-800 p-6 rounded border border-gray-700">
+
+        <input name="name"
+          placeholder="Business Name"
+          class="w-full bg-gray-900 p-3 rounded border border-gray-700"
+          required>
+
+        <input name="service"
+          placeholder="Service Type"
+          class="w-full bg-gray-900 p-3 rounded border border-gray-700"
+          required>
+
+        <input name="location"
+          placeholder="Location"
+          class="w-full bg-gray-900 p-3 rounded border border-gray-700"
+          required>
+
+        <input name="phone"
+          placeholder="Phone"
+          class="w-full bg-gray-900 p-3 rounded border border-gray-700"
+          required>
+
+        <input type="number" name="min_rate"
+          placeholder="Minimum Rate (₹)"
+          class="w-full bg-gray-900 p-3 rounded border border-gray-700"
+          step="0.01"
+          required>
+
+        <textarea name="description"
+          placeholder="Description"
+          class="w-full bg-gray-900 p-3 rounded border border-gray-700"></textarea>
+
+        <button type="submit"
+          class="bg-blue-600 hover:bg-blue-500 px-4 py-2 rounded w-full">
+          Submit for Approval
+        </button>
+
+      </form>
+
+    <% } else if (listings[0].status === "pending") { %>
+
+      <div class="bg-yellow-900 border border-yellow-500 p-6 rounded max-w-md">
+        <h3 class="text-xl font-bold text-yellow-400">
+          Waiting for Admin Approval
+        </h3>
+        <p class="text-gray-300 mt-2">
+          Your service details have been submitted. Please wait until the admin approves your account.
+        </p>
+      </div>
+
+    <% } else if (listings[0].status === "approved") { %>
+
+      <div class="bg-green-900 border border-green-500 p-6 rounded max-w-md">
+        <h3 class="text-xl font-bold text-green-400">
+          Service Approved
+        </h3>
+        <p class="text-gray-300 mt-2">
+          Your service is approved. You can now manage appointments and bookings.
+        </p>
+      </div>
+
+    <% } %>
+
+
+    <!-- Submission Status -->
+    <h3 class="text-xl font-bold mt-12 mb-4">Your Submission Status</h3>
+
+    <% if (!listings || listings.length === 0) { %>
+      <p class="text-gray-400">You have not submitted any providers yet.</p>
+    <% } else { %>
+
+      <div class="grid md:grid-cols-2 gap-6">
+
+        <% listings.forEach(p => { %>
+          <div class="bg-gray-800 p-6 rounded border border-gray-700">
+            <h3 class="text-xl font-bold mb-2"><%= p.name %></h3>
+            <p><strong>Service:</strong> <%= p.service %></p>
+            <p><strong>Min Rate:</strong> ₹<%= p.min_rate %></p>
+            <p><strong>Status:</strong> 
+              <span class="<%= p.status === 'approved' ? 'text-green-400' : 'text-yellow-400' %>">
+                <%= p.status %>
+              </span>
+            </p>
+          </div>
+        <% }); %>
+
+      </div>
+
+    <% } %>
+
+  </div>
 
   <footer class="bg-gray-800 text-gray-400 text-center p-4 mt-16 border-t border-gray-700">
     © 2026 ServEase
